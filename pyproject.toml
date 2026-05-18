@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msga-rdc"
+version = "0.1.0"
+description = "Unofficial PyTorch reproduction of MSGA-RDC for skeleton-based video anomaly detection."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+  {name = "MSGA-RDC contributors"}
+]
+dependencies = [
+  "numpy",
+  "torch",
+  "scikit-learn",
+  "tqdm"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest"
+]
+
+[tool.setuptools.packages.find]
+include = ["msga_rdc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
