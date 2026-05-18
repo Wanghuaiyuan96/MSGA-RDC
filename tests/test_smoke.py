@@ -5,7 +5,7 @@ import torch
 from msga_rdc.config import MSGARDCConfig
 from msga_rdc.data import PoseWindowDataset, make_synthetic_records
 from msga_rdc.losses import anomaly_score, total_loss
-from msga_rdc.model import MSGARDC
+from msga_rdc.model import MSGARDC, build_token_adjacency_prior
 
 
 def test_model_forward_on_synthetic_pose_window() -> None:
@@ -31,3 +31,9 @@ def test_model_forward_on_synthetic_pose_window() -> None:
     assert torch.isfinite(loss)
     assert parts["rec"] > 0.0
     assert scores["total"].shape == (2,)
+
+
+def test_token_adjacency_prior_is_row_normalized() -> None:
+    prior = build_token_adjacency_prior(num_joints=17, num_patches=3)
+    assert prior.shape == (51, 51)
+    assert torch.allclose(prior.sum(dim=-1), torch.ones(51))

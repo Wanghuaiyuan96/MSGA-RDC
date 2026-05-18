@@ -23,6 +23,14 @@ dependencies = [
 dev = [
   "pytest"
 ]
+viz = [
+  "matplotlib"
+]
+
+[project.scripts]
+msga-rdc-train = "msga_rdc.train:main"
+msga-rdc-evaluate = "msga_rdc.evaluate:main"
+msga-rdc-inspect-data = "msga_rdc.inspect_data:main"
 
 [tool.setuptools.packages.find]
 include = ["msga_rdc*"]

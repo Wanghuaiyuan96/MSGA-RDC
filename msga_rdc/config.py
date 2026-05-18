@@ -19,6 +19,9 @@ class MSGARDCConfig:
     reduction_ratio: int = 4
     topk_ratio: float = 0.5
     dropout: float = 0.1
+    mlp_ratio: float = 2.0
+    adjacency_prior_weight: float = 0.1
+    use_positional_encoding: bool = True
     use_aan: bool = True
     use_clustering: bool = True
     use_contrastive: bool = True
@@ -50,6 +53,10 @@ class MSGARDCConfig:
             raise ValueError("hidden_dim and num_layers must be positive")
         if self.num_clusters <= 1:
             raise ValueError("num_clusters must be greater than one")
+        if self.mlp_ratio <= 0:
+            raise ValueError("mlp_ratio must be positive")
+        if not 0.0 <= self.adjacency_prior_weight <= 1.0:
+            raise ValueError("adjacency_prior_weight must be in [0, 1]")
 
     def to_dict(self) -> dict:
         return asdict(self)

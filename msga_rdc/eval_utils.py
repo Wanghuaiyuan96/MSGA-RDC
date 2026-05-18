@@ -5,11 +5,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader
 
 from .data import PoseWindowDataset
 from .losses import anomaly_score
+from .metrics import flatten_scores, frame_metrics
 
 
 @torch.no_grad()
@@ -73,11 +73,22 @@ def score_dataset(
 
 
 def compute_auc(frame_scores: dict[int, np.ndarray], frame_labels: dict[int, np.ndarray]) -> float | None:
-    scores = np.concatenate([frame_scores[idx] for idx in sorted(frame_scores)])
-    labels = np.concatenate([frame_labels[idx][: frame_scores[idx].shape[0]] for idx in sorted(frame_scores)])
-    if np.unique(labels).size < 2:
-        return None
-    return float(roc_auc_score(labels, scores))
+    return frame_metrics(frame_scores, frame_labels)["frame_auc"]
+
+
+def compute_metrics(frame_scores: dict[int, np.ndarray], frame_labels: dict[int, np.ndarray]) -> dict[str, float | None]:
+    return frame_metrics(frame_scores, frame_labels)
+
+
+def score_statistics(frame_scores: dict[int, np.ndarray], frame_labels: dict[int, np.ndarray]) -> dict[str, float]:
+    scores, labels = flatten_scores(frame_scores, frame_labels)
+    return {
+        "score_mean": float(scores.mean()),
+        "score_std": float(scores.std() + 1e-8),
+        "score_min": float(scores.min()),
+        "score_max": float(scores.max()),
+        "positive_frame_ratio": float(labels.mean()) if labels.size else 0.0,
+    }
 
 
 def write_frame_scores(
